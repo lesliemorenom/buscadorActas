@@ -221,3 +221,43 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ambientes virtuales
+venv/
+.venv/
+env/
+
+# Configuracion local de Visual Studio Code
+.vscode/
+
+# Variables de entorno
+.env
+
+# Documentos PDF descargados
+data/pdfs/
+
+# Bases de datos generadas localmente
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite3
+
+# Archivos de registro
+logs/
+*.log
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos temporales de pruebas
+.pytest_cache/
+.coverage
