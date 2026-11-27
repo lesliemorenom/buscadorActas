@@ -144,18 +144,125 @@ Distancia: 2
 Similitud: 80.00%
 ```
 
+### 8. Inicializar la base de datos
+
+El sistema utiliza SQLite para almacenar de manera
+persistente las URLs, los documentos PDF y los
+fragmentos de texto extraídos.
+
+Para inicializar la base de datos, ejecutar:
+
+```bash
+python -m src.database
+```
+
+El archivo `data/actas.db` se generará automáticamente.
+
+La base de datos contiene tres tablas principales:
+
+- `urls`: fuentes de información configuradas.
+- `documentos`: metadatos de los documentos PDF.
+- `fragmentos`: contenido original y normalizado.
+
+La inicialización puede ejecutarse varias veces
+sin eliminar los registros existentes.
+
+### 9. Administración de URLs
+
+El sistema permite configurar nuevas fuentes de
+información sin modificar el código fuente.
+
+#### Registrar la URL principal
+
+```bash
+python -m src.urls agregar "https://fi-ing.unison.mx/actas/"
+```
+
+#### Consultar las URLs registradas
+
+```bash
+python -m src.urls listar
+```
+
+#### Agregar una nueva URL
+
+```bash
+python -m src.urls agregar "https://ejemplo.com/"
+```
+
+#### Desactivar una URL
+
+```bash
+python -m src.urls desactivar 2
+```
+
+#### Activar una URL
+
+```bash
+python -m src.urls activar 2
+```
+
+El número corresponde al ID de la URL registrada.
+
+#### Consultar los comandos disponibles
+
+```bash
+python -m src.urls --help
+```
+
+El sistema valida el formato de las URLs y evita
+registrar direcciones idénticas más de una vez.
+
+Las URLs desactivadas permanecen almacenadas,
+pero no serán consultadas por el módulo de
+web scraping.
+
+## Almacenamiento persistente
+
+La información se conserva localmente mediante
+SQLite, incluso después de cerrar el programa.
+
+Los archivos PDF descargados se almacenarán
+en la carpeta `data/pdfs/`.
+
+La base de datos y los documentos descargados
+se excluyen del repositorio mediante `.gitignore`.
+
+Cada integrante deberá inicializar su propia
+base de datos y registrar las URLs necesarias
+para ejecutar el sistema.
+
+
+
 ## Estructura actual del proyecto
 
 ```text
 buscadorActas/
+├── data/
+│   ├── pdfs/
+│   └── actas.db
+├── src/
+│   ├── __init__.py
+│   ├── database.py
+│   └── urls.py
+├── static/
+│   ├── css/
+│   └── js/
+├── templates/
+├── tests/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
 └── prueba_levenshtein.py
 ```
 
+El archivo actas.db se genera automáticamente.
+Las carpetas vacías y los archivos locales
+ignorados no se incluyen en GitHub.
+
 La estructura se ampliará conforme avance
 el desarrollo del sistema.
+
 
 ## Control de versiones
 
@@ -169,6 +276,7 @@ Ramas principales:
 - develop: rama de integración y desarrollo.
 - feature: ramas destinadas a funcionalidades específicas.
 
+
 ## Estado del proyecto
 
 Proyecto en desarrollo.
@@ -179,9 +287,16 @@ Proyecto en desarrollo.
 - [x] Instalación de dependencias.
 - [x] Prueba inicial de Levenshtein.
 - [x] Configuración del archivo .gitignore.
-- [ ] Implementación de la base de datos.
+- [x] Creación de la estructura del proyecto.
+- [x] Implementación de la base de datos SQLite.
+- [x] Administración de URLs.
+- [x] Validación de URLs.
+- [x] Prevención de URLs duplicadas.
+- [x] Activación y desactivación de URLs.
+- [x] Verificación de almacenamiento persistente.
 - [ ] Implementación del web scraping.
 - [ ] Descarga de documentos PDF.
+- [ ] Recuperación de archivos faltantes.
 - [ ] Extracción e indexación de texto.
 - [ ] Implementación del motor de búsqueda.
 - [ ] Desarrollo de la interfaz web.
