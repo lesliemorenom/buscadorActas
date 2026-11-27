@@ -172,6 +172,86 @@ sin eliminar los registros existentes.
 El sistema permite configurar nuevas fuentes de
 información sin modificar el código fuente.
 
+
+### 10. Web scraping y descarga de documentos PDF
+
+El sistema permite recorrer las URLs activas registradas en
+SQLite, identificar documentos PDF relevantes y descargarlos
+automáticamente.
+
+Para ejecutar el scraper con la configuración predeterminada:
+
+```bash
+python -m src.scraper
+```
+
+#### Configuración personalizada
+
+Es posible establecer los límites de navegación y descarga
+mediante argumentos de línea de comandos:
+
+```bash
+python -m src.scraper --paginas 10 --profundidad 2 --descargas 3
+```
+
+| Argumento | Descripción | Valor predeterminado |
+|---|---|---|
+| --paginas | Máximo de páginas por fuente | 5 |
+| --profundidad | Profundidad máxima de navegación | 2 |
+| --descargas | Máximo de intentos de descarga | 3 |
+
+Para identificar y registrar documentos sin descargar archivos:
+
+```bash
+python -m src.scraper --paginas 10 --profundidad 2 --descargas 0
+```
+
+Para consultar los argumentos disponibles:
+
+```bash
+python -m src.scraper --help
+```
+
+#### Características del módulo de descarga
+
+- Identificación de documentos PDF relevantes.
+- Navegación controlada por páginas y profundidad.
+- Consulta de las reglas de robots.txt.
+- Pausas entre las consultas de contenido.
+- Generación de nombres únicos mediante SHA-256.
+- Prevención de registros duplicados por URL.
+- Descarga progresiva de documentos pendientes.
+- Recuperación de archivos faltantes.
+- Validación de los archivos PDF descargados.
+- Manejo de errores durante las descargas.
+- Almacenamiento persistente de metadatos en SQLite.
+- Límite de 50 MB por archivo.
+
+Los documentos se almacenan en `data/pdfs/` y sus
+metadatos en `data/actas.db`.
+
+#### Resultados de las pruebas
+
+Durante las pruebas de desarrollo se obtuvieron los
+siguientes resultados:
+
+- 10 páginas procesadas correctamente.
+- 84 documentos PDF únicos identificados.
+- 6 documentos descargados.
+- 78 documentos pendientes de descarga.
+- Recuperación exitosa de un documento faltante.
+- Prevención de descargas repetidas.
+- 0 errores en la última ejecución.
+
+#### Limitaciones actuales
+
+- Los resultados dependen de la estructura de las páginas web.
+- El filtro de documentos está orientado a las actas de la UNISON.
+- Las redirecciones de descarga se reportan como errores.
+- La cobertura depende de los límites de navegación establecidos.
+- Está pendiente validar la cobertura de los años más recientes.
+
+
 #### Registrar la URL principal
 
 ```bash
@@ -233,35 +313,52 @@ base de datos y registrar las URLs necesarias
 para ejecutar el sistema.
 
 
-
-## Estructura actual del proyecto
+## Estructura del proyecto
 
 ```text
 buscadorActas/
+│
 ├── data/
 │   ├── pdfs/
 │   └── actas.db
+│
 ├── src/
 │   ├── __init__.py
 │   ├── database.py
-│   └── urls.py
+│   ├── urls.py
+│   ├── scraper.py
+│   └── downloader.py
+│
 ├── static/
 │   ├── css/
 │   └── js/
+│
 ├── templates/
+│
 ├── tests/
+│   └── prueba_scraping.py
+│
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
 └── prueba_levenshtein.py
 ```
 
-El archivo actas.db se genera automáticamente.
-Las carpetas vacías y los archivos locales
-ignorados no se incluyen en GitHub.
+### Descripción de los módulos
 
-La estructura se ampliará conforme avance
-el desarrollo del sistema.
+| Archivo | Función |
+|---|---|
+| database.py | Inicialización y conexión con SQLite |
+| urls.py | Administración de las fuentes de información |
+| scraper.py | Navegación e identificación de documentos PDF |
+| downloader.py | Descarga, validación y recuperación de PDF |
+| prueba_scraping.py | Pruebas iniciales de web scraping |
+| prueba_levenshtein.py | Pruebas del algoritmo de similitud |
+
+La base de datos y los documentos descargados se generan
+localmente y están excluidos del repositorio mediante
+el archivo .gitignore.
+
 
 
 ## Control de versiones
@@ -276,32 +373,69 @@ Ramas principales:
 - develop: rama de integración y desarrollo.
 - feature: ramas destinadas a funcionalidades específicas.
 
-
 ## Estado del proyecto
 
-Proyecto en desarrollo.
+### Fase 1. Configuración inicial
 
-- [x] Creación del repositorio.
-- [x] Configuración de ramas.
-- [x] Configuración del ambiente de Python.
+- [x] Creación del repositorio GitHub.
+- [x] Creación de la rama develop.
+- [x] Configuración del ambiente de desarrollo.
 - [x] Instalación de dependencias.
 - [x] Prueba inicial de Levenshtein.
-- [x] Configuración del archivo .gitignore.
-- [x] Creación de la estructura del proyecto.
-- [x] Implementación de la base de datos SQLite.
+
+### Fase 2. Base de datos y fuentes
+
+- [x] Creación de la base de datos SQLite.
+- [x] Creación de las tablas.
 - [x] Administración de URLs.
-- [x] Validación de URLs.
-- [x] Prevención de URLs duplicadas.
-- [x] Activación y desactivación de URLs.
-- [x] Verificación de almacenamiento persistente.
-- [ ] Implementación del web scraping.
-- [ ] Descarga de documentos PDF.
-- [ ] Recuperación de archivos faltantes.
-- [ ] Extracción e indexación de texto.
-- [ ] Implementación del motor de búsqueda.
-- [ ] Desarrollo de la interfaz web.
-- [ ] Pruebas finales.
-- [ ] Documentación y entrega final.
+- [x] Activación y desactivación de fuentes.
+- [x] Persistencia de la información.
 
+### Fase 3. Web scraping y descarga
 
+- [x] Identificación de enlaces PDF.
+- [x] Navegación por páginas intermedias.
+- [x] Filtrado de documentos relevantes.
+- [x] Descarga automática de PDF.
+- [x] Registro de metadatos.
+- [x] Generación de nombres únicos.
+- [x] Prevención de descargas duplicadas.
+- [x] Recuperación de archivos faltantes.
+- [x] Descargas progresivas.
+- [x] Límites configurables de navegación y descarga.
+- [x] Pruebas de persistencia.
+- [ ] Validación de documentos de años recientes.
+- [ ] Mejoras adicionales del manejo de redirecciones.
+
+### Fase 4. Extracción e indexación
+
+- [ ] Extracción de texto de los PDF.
+- [ ] Normalización de texto.
+- [ ] Generación de fragmentos.
+- [ ] Almacenamiento del contenido en SQLite.
+- [ ] Indexación incremental.
+- [ ] Manejo de documentos sin texto.
+
+### Fase 5. Motor de búsqueda
+
+- [ ] Búsqueda exacta.
+- [ ] Búsqueda aproximada con Levenshtein.
+- [ ] Ordenamiento por relevancia.
+- [ ] Presentación de fragmentos de contexto.
+
+### Fase 6. Interfaz web
+
+- [ ] Configuración de Flask.
+- [ ] Diseño de la interfaz con Bootstrap.
+- [ ] Formulario de búsqueda.
+- [ ] Visualización de resultados.
+- [ ] Enlaces a los documentos originales.
+
+### Fase 7. Entrega final
+
+- [ ] Pruebas integrales.
+- [ ] Verificación de colaboración en GitHub.
+- [ ] Documentación final.
+- [ ] Preparación de evidencias.
+- [ ] Presentación y entrega del proyecto.
 
