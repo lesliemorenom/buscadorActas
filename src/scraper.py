@@ -1,5 +1,5 @@
 
-import time
+
 import requests
 import re
 import argparse
@@ -7,26 +7,25 @@ import argparse
 from collections import deque
 
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin, urlsplit, urldefrag
-from urllib.robotparser import RobotFileParser
+from urllib.parse import urljoin, urlsplit
 
 from src.database import obtener_conexion
 from src.urls import obtener_urls
+
+from src.http_client import (
+    normalizar_url,
+    es_url_valida,
+    mismo_dominio,
+    solicitar_http
+)
 
 
 # CONFIGURACION DEL SCRAPER
 
 PROFUNDIDAD_MAXIMA = 2
 MAXIMO_PAGINAS = 5
-TIEMPO_ESPERA = 2
-TIMEOUT = 30
 MAXIMO_DESCARGAS = 3
 
-USER_AGENT = "BuscadorActas"
-
-HEADERS = {
-    "User-Agent": USER_AGENT + "/1.0 (Proyecto academico UNISON)"
-}
 
 EXTENSIONES_IGNORADAS = (
     ".jpg",
@@ -45,29 +44,7 @@ EXTENSIONES_IGNORADAS = (
 )
 
 
-# NORMALIZACION DE URLS
-
-def normalizar_url(url):
-
-    url = url.strip()
-
-    # Eliminar fragmentos como #new_tab
-    url, _ = urldefrag(url)
-
-    return url
-
-
 # VALIDACION DE ENLACES
-
-def es_url_valida(url):
-
-    partes = urlsplit(url)
-
-    return (
-        partes.scheme in ("http", "https")
-        and bool(partes.hostname)
-    )
-
 
 def es_pdf(url):
 
@@ -83,80 +60,40 @@ def es_archivo_ignorado(url):
     return ruta.endswith(EXTENSIONES_IGNORADAS)
 
 
-def mismo_dominio(url_base, url_enlace):
-
-    dominio_base = urlsplit(url_base).hostname
-    dominio_enlace = urlsplit(url_enlace).hostname
-
-    return dominio_base == dominio_enlace
-
-
-# CONSULTAR REGLAS DEL SITIO
-
-def obtener_reglas_robots(url):
-
-    robots_url = urljoin(url, "/robots.txt")
-
-    respuesta = requests.get(
-        robots_url,
-        headers=HEADERS,
-        timeout=TIMEOUT
-    )
-
-    robots = RobotFileParser()
-    robots.set_url(robots_url)
-
-    if respuesta.status_code == 404:
-        robots.parse([])
-
-    else:
-        respuesta.raise_for_status()
-        robots.parse(respuesta.text.splitlines())
-
-    return robots
-
-
 # OBTENER CONTENIDO HTML
 
 def obtener_html(url):
 
     try:
 
-        robots = obtener_reglas_robots(url)
+        with solicitar_http(url) as respuesta:
 
-        if not robots.can_fetch(USER_AGENT, url):
-            print(f"Acceso no permitido: {url}")
-            return None
+            respuesta.raise_for_status()
 
-        pausa = max(
-            TIEMPO_ESPERA,
-            robots.crawl_delay(USER_AGENT) or 0
-        )
+            tipo_contenido = respuesta.headers.get(
+                "Content-Type", ""
+            ).lower()
 
-        time.sleep(pausa)
+            if respuesta.status_code != 200:
 
-        respuesta = requests.get(
-            url,
-            headers=HEADERS,
-            timeout=TIMEOUT
-        )
+                print(f"Respuesta HTTP no valida: {url}")
 
-        respuesta.raise_for_status()
+                return None
 
-        tipo_contenido = respuesta.headers.get(
-            "Content-Type", ""
-        ).lower()
+            if "text/html" not in tipo_contenido:
 
-        if "text/html" not in tipo_contenido:
+                print(f"No es una pagina HTML: {url}")
 
-            print(f"No es una pagina HTML: {url}")
-            return None
+                return None
 
-        print(f"HTTP {respuesta.status_code}: {url}")
+            print(f"HTTP {respuesta.status_code}: {url}")
 
-        return respuesta
+            return respuesta
 
-    except requests.exceptions.RequestException as error:
+    except (
+        requests.exceptions.RequestException,
+        ValueError
+    ) as error:
 
         print(f"Error al consultar {url}: {error}")
 

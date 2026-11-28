@@ -193,6 +193,11 @@ mediante argumentos de línea de comandos:
 ```bash
 python -m src.scraper --paginas 10 --profundidad 2 --descargas 3
 ```
+Para realizar una carga inicial más amplia de documentos,
+se puede ejecutar el siguiente comando:
+
+```bash
+python -m src.scraper --paginas 15 --profundidad 2 --descargas 41
 
 | Argumento | Descripción | Valor predeterminado |
 |---|---|---|
@@ -258,6 +263,19 @@ siguientes resultados:
 python -m src.urls agregar "https://fi-ing.unison.mx/actas/"
 ```
 
+También es posible registrar fuentes adicionales sin modificar
+el código del proyecto. Por ejemplo, para agregar la página
+correspondiente a las actas del año 2000:
+
+```bash
+python -m src.urls agregar "https://fi-ing.unison.mx/actas-2000/"
+```
+
+Las fuentes registradas se almacenan de manera persistente
+en la base de datos SQLite.
+
+
+
 #### Consultar las URLs registradas
 
 ```bash
@@ -315,6 +333,7 @@ para ejecutar el sistema.
 
 ## Estructura del proyecto
 
+
 ```text
 buscadorActas/
 │
@@ -322,14 +341,18 @@ buscadorActas/
 │   ├── pdfs/                       # Documentos PDF descargados
 │   └── actas.db                    # Base de datos SQLite
 │
+├── docs/
+│   └── MANUAL_USUARIO.md           # Manual de usuario
+│
 ├── src/
 │   ├── __init__.py                 # Inicialización del paquete
 │   ├── database.py                 # Configuración de SQLite
 │   ├── urls.py                     # Administración de URLs
+│   ├── http_client.py              # Control de solicitudes HTTP
 │   ├── scraper.py                  # Web scraping de documentos
 │   ├── downloader.py               # Descarga incremental de PDF
 │   ├── indexer.py                  # Extracción e indexación de texto
-│   └── search.py                   # Motor de búsqueda con Levenshtein
+│   └── search.py                   # Búsqueda con Levenshtein
 │
 ├── static/
 │   ├── css/
@@ -338,21 +361,24 @@ buscadorActas/
 │       └── script.js               # Funcionalidades de JavaScript
 │
 ├── templates/
-│   └── index.html                  # Interfaz web con Bootstrap y Jinja2
+│   └── index.html                  # Interfaz web
 │
 ├── tests/
-│   ├── prueba_scraping.py          # Pruebas de web scraping
-│   ├── prueba_extraccion.py        # Pruebas de extracción de texto
+│   ├── prueba_scraping.py          # Pruebas de scraping
+│   ├── prueba_extraccion.py        # Pruebas de extracción
 │   ├── prueba_indexacion.py        # Pruebas de indexación incremental
 │   ├── prueba_busqueda.py          # Pruebas del motor de búsqueda
-│   └── prueba_web.py               # Pruebas de integración con Flask
+│   ├── prueba_web.py               # Pruebas de integración web
+│   └── prueba_http.py              # Pruebas HTTP y redirecciones
 │
-├── app.py                          # Aplicación principal de Flask
+├── app.py                          # Aplicación Flask
 ├── prueba_levenshtein.py           # Prueba inicial de Levenshtein
-├── requirements.txt                # Dependencias del proyecto
+├── requirements.txt                # Dependencias
 ├── .gitignore                      # Archivos excluidos de Git
 └── README.md                       # Documentación del proyecto
 ```
+
+
 
 ### Consideraciones sobre la estructura
 
@@ -366,6 +392,7 @@ buscadorActas/
 - El archivo `app.py` permite iniciar la aplicación web mediante Flask.
 - El archivo `requirements.txt` contiene las dependencias necesarias para ejecutar el proyecto.
 - El archivo `README.md` documenta la instalación, configuración, funcionamiento y ejecución del sistema.
+- La carpeta `docs/` contiene el manual de usuario del sistema.
 
 
 
@@ -775,10 +802,47 @@ Las pruebas verifican:
 - Disponibilidad de archivos CSS y JavaScript.
 
 
+
+#### Pruebas de solicitudes HTTP y redirecciones
+
+Para verificar el funcionamiento del módulo de solicitudes HTTP,
+ejecutar:
+
+```bash
+python -m tests.prueba_http
+```
+
+Se realizaron ocho pruebas automatizadas utilizando respuestas
+HTTP simuladas para comprobar:
+
+- Solicitudes HTTP satisfactorias.
+- Redirecciones dentro del mismo dominio.
+- Bloqueo de redirecciones hacia otros dominios.
+- Bloqueo de redirecciones de HTTPS a HTTP.
+- Detección de ciclos de redirección.
+- Límite máximo de redirecciones.
+- Manejo de redirecciones sin destino.
+- Restricciones de acceso mediante robots.txt.
+
+Las ocho pruebas fueron satisfactorias.
+
+#### Resumen de pruebas automatizadas
+
+| Módulo | Pruebas realizadas | Pruebas satisfactorias |
+|---|---:|---:|
+| Extracción e indexación | 6 | 6 |
+| Motor de búsqueda | 15 | 15 |
+| Integración web | 9 | 9 |
+| Solicitudes HTTP y redirecciones | 8 | 8 |
+| **Total** | **38** | **38** |
+
+
+
 ### 17. Resultados obtenidos
 
 Durante el desarrollo y las pruebas del sistema se
 obtuvieron los siguientes resultados:
+
 
 | Indicador | Resultado |
 |---|---:|
@@ -786,13 +850,16 @@ obtuvieron los siguientes resultados:
 | Fuentes activas | 2 |
 | Fuentes inactivas | 1 |
 | Documentos PDF registrados | 149 |
-| Documentos descargados e indexados | 39 |
-| Documentos pendientes | 110 |
+| Documentos PDF descargados | 41 |
+| Documentos indexados | 41 |
+| Documentos pendientes de descarga | 108 |
 | Documentos sin texto | 0 |
 | Documentos con errores de indexación | 0 |
 | Documentos descargados pendientes de indexar | 0 |
-| Fragmentos de texto almacenados | 392 |
-| Fragmentos disponibles para búsqueda | 392 |
+| Fragmentos de texto almacenados | 409 |
+| Fragmentos disponibles para búsqueda | 409 |
+| Pruebas automatizadas satisfactorias | 38 |
+
 
 Los documentos pendientes corresponden a archivos que
 todavía no se han descargado debido a los límites
@@ -894,3 +961,33 @@ El sistema constituye una herramienta que facilita
 la consulta de actas y acuerdos de la Universidad
 de Sonora, reduciendo la necesidad de revisar
 manualmente cada documento PDF.
+
+
+### 20. Manual de usuario
+
+Para conocer el funcionamiento de la aplicación web,
+los modos de búsqueda y la interpretación de los
+resultados, consultar el siguiente documento:
+
+[Manual de usuario](docs/MANUAL_USUARIO.md)
+
+
+### 21. Control de solicitudes HTTP y redirecciones
+
+El sistema cuenta con un módulo compartido llamado
+`http_client.py`, encargado de gestionar las solicitudes
+HTTP realizadas por el scraper y el descargador.
+
+Este módulo incorpora las siguientes medidas:
+
+- Validación de URLs.
+- Consulta de las reglas de robots.txt.
+- Pausas entre solicitudes.
+- Tiempo de espera máximo de 30 segundos por solicitud.
+- Límite de cinco redirecciones.
+- Detección de ciclos de redirección.
+- Bloqueo de redirecciones hacia otros dominios.
+- Bloqueo de redirecciones de HTTPS a HTTP.
+
+Estas medidas permiten realizar un recorrido controlado
+y reducir las solicitudes innecesarias al servidor.

@@ -15,12 +15,8 @@ from src.database import (
     obtener_conexion
 )
 
-from src.scraper import (
-    HEADERS,
-    USER_AGENT,
-    TIMEOUT,
-    TIEMPO_ESPERA,
-    obtener_reglas_robots,
+from src.http_client import (
+    solicitar_http,
     normalizar_url
 )
 
@@ -181,38 +177,20 @@ def descargar_pdf(url_id, url_pdf, titulo):
 
     try:
 
-        # Consultar reglas de acceso
-        robots = obtener_reglas_robots(url_pdf)
+        # Descargar por bloques con redirecciones controladas
 
-        if not robots.can_fetch(USER_AGENT, url_pdf):
-
-            raise ValueError(
-                "Descarga no permitida por robots.txt"
-            )
-
-        pausa = max(
-            TIEMPO_ESPERA,
-            robots.crawl_delay(USER_AGENT) or 0
-        )
-
-        time.sleep(pausa)
-
-        # Descargar por bloques
-        with requests.get(
+        with solicitar_http(
             url_pdf,
-            headers=HEADERS,
-            timeout=TIMEOUT,
-            stream=True,
-            allow_redirects=False
+            stream=True
         ) as respuesta:
 
-            if 300 <= respuesta.status_code < 400:
+            respuesta.raise_for_status()
+
+            if respuesta.status_code != 200:
 
                 raise ValueError(
-                    "Redireccion pendiente de verificar"
+                    "Respuesta HTTP no valida para descarga"
                 )
-
-            respuesta.raise_for_status()
 
             total_bytes = 0
 
