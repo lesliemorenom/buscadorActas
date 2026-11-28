@@ -319,39 +319,51 @@ para ejecutar el sistema.
 buscadorActas/
 │
 ├── data/
-│   ├── pdfs/
-│   └── actas.db
+│   ├── pdfs/                       # Documentos PDF descargados
+│   └── actas.db                    # Base de datos SQLite
 │
 ├── src/
-│   ├── __init__.py
-│   ├── database.py
-│   ├── urls.py
-│   ├── scraper.py
-│   ├── downloader.py
-│   ├── indexer.py
-|   └── search.py
-│   
+│   ├── __init__.py                 # Inicialización del paquete
+│   ├── database.py                 # Configuración de SQLite
+│   ├── urls.py                     # Administración de URLs
+│   ├── scraper.py                  # Web scraping de documentos
+│   ├── downloader.py               # Descarga incremental de PDF
+│   ├── indexer.py                  # Extracción e indexación de texto
+│   └── search.py                   # Motor de búsqueda con Levenshtein
+│
 ├── static/
 │   ├── css/
+│   │   └── style.css               # Estilos personalizados
 │   └── js/
+│       └── script.js               # Funcionalidades de JavaScript
 │
 ├── templates/
+│   └── index.html                  # Interfaz web con Bootstrap y Jinja2
 │
 ├── tests/
-│   ├── prueba_scraping.py
-│   ├── prueba_extraccion.py
-│   ├── prueba_indexacion.py
-│   └── prueba_busqueda.py
+│   ├── prueba_scraping.py          # Pruebas de web scraping
+│   ├── prueba_extraccion.py        # Pruebas de extracción de texto
+│   ├── prueba_indexacion.py        # Pruebas de indexación incremental
+│   └── prueba_busqueda.py          # Pruebas del motor de búsqueda
 │
-├── .gitignore
-├── README.md
-├── requirements.txt
-└── prueba_levenshtein.py
+├── app.py                          # Aplicación principal de Flask
+├── prueba_levenshtein.py           # Prueba inicial de Levenshtein
+├── requirements.txt                # Dependencias del proyecto
+├── .gitignore                      # Archivos excluidos de Git
+└── README.md                       # Documentación del proyecto
 ```
 
-Los archivos PDF descargados y la base de datos SQLite se generan localmente durante la ejecución del sistema y no se incluyen en el repositorio de GitHub.
+### Consideraciones sobre la estructura
 
-Las carpetas vacías pueden no aparecer en GitHub hasta que contengan archivos versionados.
+- La carpeta `data/pdfs/` almacena los documentos descargados localmente.
+- La base de datos `actas.db` conserva las URLs, los metadatos de los documentos y los fragmentos indexados.
+- Los documentos PDF y la base de datos se excluyen del repositorio mediante `.gitignore`, ya que se generan localmente.
+- La carpeta `src/` contiene la lógica principal del sistema.
+- La carpeta `templates/` contiene la interfaz HTML procesada mediante Jinja2.
+- La carpeta `static/` contiene los estilos CSS y las funcionalidades de JavaScript.
+- La carpeta `tests/` contiene las pruebas de los diferentes módulos.
+- El archivo `app.py` permite iniciar la aplicación web mediante Flask.
+
 
 ## Descripción de los módulos
 
@@ -686,3 +698,49 @@ modificar la base de datos real del proyecto.
 - [ ] Preparación de evidencias.
 - [ ] Preparación de la demostración.
 - [ ] Entrega del proyecto.
+
+
+### 15. Ejecución de la aplicación web
+
+Para iniciar el servidor Flask, ejecutar desde
+la carpeta principal del proyecto:
+
+```bash
+python app.py
+```
+
+Abrir en el navegador:
+
+http://127.0.0.1:5000
+
+Para detener el servidor, presionar Ctrl + C
+en la terminal.
+
+#### Funcionalidades de la interfaz web
+
+- Visualización de estadísticas de SQLite.
+- Búsqueda exacta de palabras y frases.
+- Búsqueda aproximada mediante Levenshtein.
+- Configuración del porcentaje mínimo de similitud.
+- Configuración del límite de resultados.
+- Ordenamiento por relevancia.
+- Agrupación de resultados por documento.
+- Presentación del título, contexto y página.
+- Visualización del porcentaje de similitud.
+- Enlaces a los documentos PDF originales.
+- Validación de consultas.
+- Manejo de búsquedas sin coincidencias.
+- Búsquedas sugeridas.
+- Ventana de ayuda.
+- Diseño responsivo con Bootstrap.
+
+La aplicación consulta el índice persistente de SQLite
+sin ejecutar nuevamente el scraper ni el indexador.
+
+Bootstrap y Bootstrap Icons se cargan mediante CDN,
+por lo que se requiere conexión a internet para
+visualizar todos sus estilos y componentes.
+
+El servidor Flask está configurado para ejecución
+local con fines académicos.
+
