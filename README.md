@@ -328,8 +328,9 @@ buscadorActas/
 │   ├── urls.py
 │   ├── scraper.py
 │   ├── downloader.py
-│   └── indexer.py
-│
+│   ├── indexer.py
+|   └── search.py
+│   
 ├── static/
 │   ├── css/
 │   └── js/
@@ -339,7 +340,8 @@ buscadorActas/
 ├── tests/
 │   ├── prueba_scraping.py
 │   ├── prueba_extraccion.py
-│   └── prueba_indexacion.py
+│   ├── prueba_indexacion.py
+│   └── prueba_busqueda.py
 │
 ├── .gitignore
 ├── README.md
@@ -518,6 +520,92 @@ También se verificó la integridad de SQLite, la persistencia de los datos desp
 Estos resultados corresponden a las pruebas realizadas durante el desarrollo y pueden variar conforme se descarguen e indexen nuevos documentos.
 
 
+### 13. Motor de búsqueda de documentos
+
+El sistema permite realizar búsquedas exactas y aproximadas
+sobre los fragmentos de texto almacenados en SQLite.
+
+#### Búsqueda exacta
+
+```bash
+python -m src.search "consejo divisional"
+```
+
+#### Búsqueda aproximada mediante Levenshtein
+
+```bash
+python -m src.search "ingeneria" --modo aproximada
+```
+
+#### Configurar el porcentaje mínimo de similitud
+
+```bash
+python -m src.search "ingeneria" --modo aproximada --similitud 90
+```
+
+#### Limitar la cantidad de resultados
+
+```bash
+python -m src.search "ingenieria" --modo aproximada --limite 3
+```
+
+#### Consultar las opciones disponibles
+
+```bash
+python -m src.search --help
+```
+
+#### Características del motor de búsqueda
+
+- Normalización de consultas.
+- Búsqueda exacta de palabras y frases.
+- Búsqueda aproximada mediante Levenshtein.
+- Cálculo de distancia de edición y porcentaje de similitud.
+- Umbral de similitud configurable.
+- Ordenamiento de resultados por relevancia.
+- Agrupación de coincidencias por documento.
+- Recuperación del título original del PDF.
+- Presentación del contexto de la coincidencia.
+- Identificación de páginas coincidentes.
+- Enlaces al documento original.
+- Validación de consultas vacías o demasiado largas.
+- Manejo de búsquedas sin resultados.
+- Consulta independiente del proceso de scraping e indexación.
+
+La búsqueda aproximada compara ventanas consecutivas
+de palabras mediante Levenshtein.ratio(), utilizando
+un umbral predeterminado del 80 %.
+
+Los resultados se ordenan por similitud, distancia de
+edición y cantidad de coincidencias en el mejor fragmento.
+
+La búsqueda no realiza nuevas descargas ni modifica
+el contenido del índice almacenado en SQLite.
+
+#### Limitaciones
+
+La comparación utiliza ventanas con la misma cantidad
+de palabras que la consulta. Las frases que atraviesan
+páginas o fragmentos pueden no ser recuperadas.
+
+Los fragmentos coincidentes no representan necesariamente
+apariciones únicas, debido a la superposición de texto.
+
+### 14. Pruebas del motor de búsqueda
+
+```bash
+python -m tests.prueba_busqueda
+```
+
+Las pruebas automatizadas verifican la normalización,
+búsqueda exacta, búsqueda aproximada, similitud,
+ordenamiento, agrupación, límites, validaciones,
+contexto y recuperación de enlaces originales.
+
+Las pruebas utilizan datos simulados para evitar
+modificar la base de datos real del proyecto.
+
+
 ## Estado del proyecto
 
 ### Fase 1. Configuración del entorno y repositorio
@@ -571,13 +659,13 @@ Estos resultados corresponden a las pruebas realizadas durante el desarrollo y p
 
 ### Fase 5. Motor de búsqueda
 
-- [ ] Implementación del módulo de búsqueda.
-- [ ] Búsqueda exacta.
-- [ ] Búsqueda aproximada mediante Levenshtein.
-- [ ] Cálculo de similitud.
-- [ ] Ordenamiento por relevancia.
-- [ ] Recuperación de fragmentos de contexto.
-- [ ] Pruebas del motor de búsqueda.
+- [x] Implementación del módulo de búsqueda.
+- [x] Búsqueda exacta.
+- [x] Búsqueda aproximada mediante Levenshtein.
+- [x] Cálculo de similitud.
+- [x] Ordenamiento por relevancia.
+- [x] Recuperación de fragmentos de contexto.
+- [x] Pruebas del motor de búsqueda.
 
 ### Fase 6. Interfaz web
 
