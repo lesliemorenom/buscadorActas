@@ -344,7 +344,8 @@ buscadorActas/
 │   ├── prueba_scraping.py          # Pruebas de web scraping
 │   ├── prueba_extraccion.py        # Pruebas de extracción de texto
 │   ├── prueba_indexacion.py        # Pruebas de indexación incremental
-│   └── prueba_busqueda.py          # Pruebas del motor de búsqueda
+│   ├── prueba_busqueda.py          # Pruebas del motor de búsqueda
+│   └── prueba_web.py               # Pruebas de integración con Flask
 │
 ├── app.py                          # Aplicación principal de Flask
 ├── prueba_levenshtein.py           # Prueba inicial de Levenshtein
@@ -355,14 +356,17 @@ buscadorActas/
 
 ### Consideraciones sobre la estructura
 
-- La carpeta `data/pdfs/` almacena los documentos descargados localmente.
-- La base de datos `actas.db` conserva las URLs, los metadatos de los documentos y los fragmentos indexados.
+- La carpeta `data/pdfs/` almacena los documentos PDF descargados localmente.
+- La base de datos `actas.db` conserva las URLs, los metadatos de los documentos y los fragmentos de texto indexados.
 - Los documentos PDF y la base de datos se excluyen del repositorio mediante `.gitignore`, ya que se generan localmente.
 - La carpeta `src/` contiene la lógica principal del sistema.
 - La carpeta `templates/` contiene la interfaz HTML procesada mediante Jinja2.
 - La carpeta `static/` contiene los estilos CSS y las funcionalidades de JavaScript.
-- La carpeta `tests/` contiene las pruebas de los diferentes módulos.
+- La carpeta `tests/` contiene las pruebas de funcionamiento e integración de los diferentes módulos del sistema.
 - El archivo `app.py` permite iniciar la aplicación web mediante Flask.
+- El archivo `requirements.txt` contiene las dependencias necesarias para ejecutar el proyecto.
+- El archivo `README.md` documenta la instalación, configuración, funcionamiento y ejecución del sistema.
+
 
 
 ## Descripción de los módulos
@@ -743,4 +747,31 @@ visualizar todos sus estilos y componentes.
 
 El servidor Flask está configurado para ejecución
 local con fines académicos.
+
+
+### 16. Pruebas integrales del sistema
+
+Para verificar el funcionamiento de los módulos,
+ejecutar los siguientes comandos:
+
+```bash
+python -m tests.prueba_indexacion
+python -m tests.prueba_busqueda
+python -m tests.prueba_web
+python -m pip check
+```
+
+Las pruebas verifican:
+
+- Extracción e indexación de documentos PDF.
+- Manejo de documentos dañados o sin texto.
+- Recuperación y reindexación de documentos.
+- Búsqueda exacta y aproximada con Levenshtein.
+- Ordenamiento y agrupación de resultados.
+- Validación de consultas y parámetros.
+- Integración del motor de búsqueda con Flask.
+- Presentación de resultados mediante HTML.
+- Recuperación de enlaces originales.
+- Disponibilidad de archivos CSS y JavaScript.
+```
 
