@@ -773,5 +773,124 @@ Las pruebas verifican:
 - Presentación de resultados mediante HTML.
 - Recuperación de enlaces originales.
 - Disponibilidad de archivos CSS y JavaScript.
-```
 
+
+### 17. Resultados obtenidos
+
+Durante el desarrollo y las pruebas del sistema se
+obtuvieron los siguientes resultados:
+
+| Indicador | Resultado |
+|---|---:|
+| URLs registradas | 3 |
+| Fuentes activas | 2 |
+| Fuentes inactivas | 1 |
+| Documentos PDF registrados | 149 |
+| Documentos descargados e indexados | 39 |
+| Documentos pendientes | 110 |
+| Documentos sin texto | 0 |
+| Documentos con errores de indexación | 0 |
+| Documentos descargados pendientes de indexar | 0 |
+| Fragmentos de texto almacenados | 392 |
+| Fragmentos disponibles para búsqueda | 392 |
+
+Los documentos pendientes corresponden a archivos que
+todavía no se han descargado debido a los límites
+configurados para controlar las solicitudes al servidor.
+
+#### Resultados de las pruebas automatizadas
+
+| Módulo | Pruebas realizadas | Pruebas exitosas |
+|---|---:|---:|
+| Extracción e indexación | 6 | 6 |
+| Motor de búsqueda | 15 | 15 |
+| Integración web con Flask | 9 | 9 |
+| Total | 30 | 30 |
+
+Se obtuvo un porcentaje de éxito del 100% en las
+30 pruebas automatizadas realizadas.
+
+#### Validación de la persistencia
+
+Se realizaron múltiples ejecuciones del scraper y del
+indexador para comprobar que la información permanece
+almacenada en SQLite y que los documentos existentes
+no se descargan ni se indexan innecesariamente.
+
+También se comprobó la recuperación de archivos PDF
+faltantes y la reindexación de documentos sin generar
+fragmentos duplicados.
+
+#### Validación de fuentes adicionales
+
+Se registró una fuente adicional mediante el módulo
+de administración de URLs:
+
+https://fi-ing.unison.mx/actas-2000/
+
+La fuente fue almacenada en SQLite y posteriormente
+consultada por el scraper sin modificar el código
+fuente del proyecto.
+
+Durante esta comprobación se detectaron 15 enlaces
+PDF relevantes y se omitieron 39 documentos existentes,
+sin presentar errores ni realizar nuevas descargas.
+
+#### Validación del motor de búsqueda
+
+El sistema permite realizar búsquedas exactas y
+aproximadas sobre los fragmentos de texto indexados.
+
+Por ejemplo, la consulta "ingeneria" permite encontrar
+la palabra "ingeniería" con una similitud del 94.74%,
+mediante el algoritmo de Levenshtein.
+
+Los resultados se ordenan por relevancia y presentan
+el título del documento, porcentaje de similitud,
+contexto, página y enlace al PDF original.
+
+### 18. Limitaciones y mejoras futuras
+
+- La cantidad de páginas exploradas y documentos
+  descargados está limitada mediante parámetros
+  configurables.
+- El filtrado de enlaces está orientado a la estructura
+  del sitio de actas de la Universidad de Sonora.
+- Los documentos escaneados que no contienen texto
+  extraíble requieren tecnologías OCR.
+- La búsqueda aproximada compara secuencias con la
+  misma cantidad de palabras que la consulta.
+- Las frases que atraviesan páginas o límites de
+  fragmentos pueden no recuperarse completamente.
+- La administración de fuentes se realiza mediante
+  la terminal.
+- La aplicación Flask está configurada para su
+  ejecución local con fines académicos.
+
+Como mejoras futuras se propone incorporar OCR,
+administración de fuentes desde la interfaz web,
+optimización de las búsquedas y ampliación de la
+colección de documentos indexados.
+
+### 19. Conclusión
+
+El proyecto Buscador de Actas integra técnicas de
+web scraping, descarga automatizada de documentos PDF,
+almacenamiento persistente mediante SQLite, extracción
+e indexación de texto y búsqueda aproximada mediante
+Levenshtein.
+
+La integración de estas tecnologías permite consultar
+el contenido de documentos institucionales mediante
+una interfaz web desarrollada con Flask, Bootstrap,
+HTML, CSS y JavaScript.
+
+Las pruebas realizadas permitieron comprobar el
+funcionamiento de los principales módulos, el manejo
+de errores, la persistencia de la información y la
+recuperación de resultados relevantes.
+
+El sistema constituye una herramienta que facilita
+la consulta de actas y acuerdos de la Universidad
+de Sonora, reduciendo la necesidad de revisar
+manualmente cada documento PDF.
