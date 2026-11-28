@@ -173,11 +173,11 @@ class PruebasWeb(unittest.TestCase):
 
     def test_archivos_estaticos(self):
 
-        css = self.cliente.get("/static/css/style.css")
-        js = self.cliente.get("/static/js/script.js")
+        with self.cliente.get("/static/css/style.css") as css:
+            self.assertEqual(css.status_code, 200)
 
-        self.assertEqual(css.status_code, 200)
-        self.assertEqual(js.status_code, 200)
+        with self.cliente.get("/static/js/script.js") as js:
+            self.assertEqual(js.status_code, 200)
 
 
 if __name__ == "__main__":
