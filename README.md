@@ -327,7 +327,8 @@ buscadorActas/
 │   ├── database.py
 │   ├── urls.py
 │   ├── scraper.py
-│   └── downloader.py
+│   ├── downloader.py
+│   └── indexer.py
 │
 ├── static/
 │   ├── css/
@@ -336,7 +337,9 @@ buscadorActas/
 ├── templates/
 │
 ├── tests/
-│   └── prueba_scraping.py
+│   ├── prueba_scraping.py
+│   ├── prueba_extraccion.py
+│   └── prueba_indexacion.py
 │
 ├── .gitignore
 ├── README.md
@@ -344,20 +347,25 @@ buscadorActas/
 └── prueba_levenshtein.py
 ```
 
-### Descripción de los módulos
+Los archivos PDF descargados y la base de datos SQLite se generan localmente durante la ejecución del sistema y no se incluyen en el repositorio de GitHub.
+
+Las carpetas vacías pueden no aparecer en GitHub hasta que contengan archivos versionados.
+
+## Descripción de los módulos
 
 | Archivo | Función |
 |---|---|
-| database.py | Inicialización y conexión con SQLite |
-| urls.py | Administración de las fuentes de información |
-| scraper.py | Navegación e identificación de documentos PDF |
-| downloader.py | Descarga, validación y recuperación de PDF |
-| prueba_scraping.py | Pruebas iniciales de web scraping |
-| prueba_levenshtein.py | Pruebas del algoritmo de similitud |
-
-La base de datos y los documentos descargados se generan
-localmente y están excluidos del repositorio mediante
-el archivo .gitignore.
+| `src/database.py` | Inicialización y conexión a la base de datos SQLite. |
+| `src/urls.py` | Administración persistente de las URLs de origen. |
+| `src/scraper.py` | Recorrido de páginas web y descubrimiento de documentos PDF. |
+| `src/downloader.py` | Descarga, validación, almacenamiento y recuperación de documentos PDF. |
+| `src/indexer.py` | Extracción, normalización, fragmentación e indexación incremental del contenido. |
+| `tests/prueba_scraping.py` | Pruebas de conexión y extracción de enlaces web. |
+| `tests/prueba_extraccion.py` | Pruebas de extracción de texto de documentos PDF. |
+| `tests/prueba_indexacion.py` | Pruebas automatizadas de indexación y manejo de errores. |
+| `prueba_levenshtein.py` | Prueba inicial de distancia y similitud de Levenshtein. |
+| `requirements.txt` | Dependencias necesarias para ejecutar el proyecto. |
+| `.gitignore` | Exclusión de archivos locales y generados automáticamente. |
 
 
 
@@ -373,69 +381,220 @@ Ramas principales:
 - develop: rama de integración y desarrollo.
 - feature: ramas destinadas a funcionalidades específicas.
 
+
+### 11. Extracción, normalización e indexación de documentos PDF
+
+El sistema utiliza PyMuPDF para extraer el contenido textual de los documentos PDF descargados y almacenarlo de manera persistente en SQLite.
+
+El proceso de indexación se realiza de forma independiente al proceso de descarga y al motor de búsqueda.
+
+#### Ejecutar el indexador
+
+```powershell
+python -m src.indexer
+```
+
+Este comando procesa los documentos descargados que se encuentran pendientes de indexación o que presentaron errores anteriormente.
+
+#### Opciones de ejecución
+
+| Opción | Descripción |
+|---|---|
+| `--help` | Muestra las opciones disponibles. |
+| `--limite` | Establece la cantidad máxima de documentos a procesar. |
+| `--reindexar` | Permite volver a indexar un documento mediante su ID. |
+| `--estado` | Muestra las estadísticas generales del índice. |
+
+Para indexar un máximo de tres documentos:
+
+```powershell
+python -m src.indexer --limite 3
+```
+
+Para consultar el estado del índice:
+
+```powershell
+python -m src.indexer --estado
+```
+
+Para volver a indexar un documento específico:
+
+```powershell
+python -m src.indexer --reindexar 1
+```
+
+Para consultar la ayuda:
+
+```powershell
+python -m src.indexer --help
+```
+
+#### Características del proceso de indexación
+
+- Extracción de texto por página mediante PyMuPDF.
+- Conservación del texto original.
+- Normalización del texto mediante conversión a minúsculas, eliminación de acentos, signos de puntuación y espacios innecesarios.
+- División del contenido en fragmentos para facilitar las búsquedas.
+- Asociación de cada fragmento con su documento y número de página.
+- Almacenamiento persistente en SQLite.
+- Indexación incremental de documentos nuevos.
+- Prevención de fragmentos duplicados.
+- Reindexación manual de documentos.
+- Registro de fechas y estados de indexación.
+- Identificación de documentos sin texto extraíble.
+- Manejo de archivos dañados o inexistentes.
+
+#### Estados de indexación
+
+| Estado | Descripción |
+|---|---|
+| pendiente | Documento que todavía no ha sido indexado. |
+| indexado | Documento procesado y almacenado correctamente. |
+| sin_texto | Documento que no contiene texto extraíble. |
+| error | Documento que presentó un problema durante la indexación. |
+
+Los documentos correctamente indexados no se procesan nuevamente durante una ejecución incremental.
+
+La reindexación manual sustituye los fragmentos anteriores mediante una transacción de SQLite, evitando registros duplicados.
+
+Actualmente no se utiliza reconocimiento óptico de caracteres (OCR). Los documentos que no contienen texto extraíble se identifican y registran con el estado correspondiente.
+
+
+### 12. Pruebas de extracción e indexación
+
+El proyecto incluye archivos de prueba para verificar el funcionamiento de los módulos de extracción e indexación.
+
+#### Prueba de extracción de texto
+
+```powershell
+python -m tests.prueba_extraccion
+```
+
+Esta prueba analiza los documentos descargados y muestra:
+
+- Cantidad de páginas.
+- Páginas con texto y sin texto.
+- Cantidad de caracteres extraídos.
+- Muestra del contenido original.
+- Errores encontrados durante la extracción.
+
+#### Pruebas automatizadas de indexación
+
+```powershell
+python -m tests.prueba_indexacion
+```
+
+Las pruebas utilizan una carpeta y una base de datos temporal para evitar modificar los documentos reales del proyecto.
+
+| Prueba | Resultado |
+|---|---|
+| Indexación de PDF válido | Superada |
+| Identificación de PDF sin texto | Superada |
+| Manejo de PDF dañado | Superada |
+| Manejo de PDF inexistente | Superada |
+| Recuperación de documento | Superada |
+| Reindexación sin duplicados | Superada |
+
+Las seis pruebas se ejecutaron correctamente.
+
+#### Resultados de las pruebas de integración
+
+Durante las pruebas de desarrollo se obtuvieron los siguientes resultados:
+
+| Indicador | Resultado |
+|---|---:|
+| Documentos registrados | 84 |
+| Documentos descargados | 9 |
+| Documentos indexados | 9 |
+| Documentos pendientes de descarga | 75 |
+| Fragmentos almacenados | 73 |
+| Fragmentos duplicados | 0 |
+| Documentos reales con errores de indexación | 0 |
+| Errores de claves foráneas | 0 |
+| Pruebas automatizadas superadas | 6 de 6 |
+
+También se verificó la integridad de SQLite, la persistencia de los datos después de reiniciar el entorno de trabajo y la conservación de los fragmentos durante ejecuciones repetidas.
+
+Estos resultados corresponden a las pruebas realizadas durante el desarrollo y pueden variar conforme se descarguen e indexen nuevos documentos.
+
+
 ## Estado del proyecto
 
-### Fase 1. Configuración inicial
+### Fase 1. Configuración del entorno y repositorio
 
-- [x] Creación del repositorio GitHub.
+- [x] Creación del repositorio en GitHub.
 - [x] Creación de la rama develop.
-- [x] Configuración del ambiente de desarrollo.
+- [x] Configuración del entorno de Python.
 - [x] Instalación de dependencias.
 - [x] Prueba inicial de Levenshtein.
+- [x] Configuración del archivo .gitignore.
 
-### Fase 2. Base de datos y fuentes
+### Fase 2. Base de datos y administración de URLs
 
 - [x] Creación de la base de datos SQLite.
-- [x] Creación de las tablas.
-- [x] Administración de URLs.
+- [x] Creación de las tablas urls, documentos y fragmentos.
+- [x] Registro persistente de URLs.
+- [x] Validación de URLs.
+- [x] Prevención de URLs duplicadas.
 - [x] Activación y desactivación de fuentes.
-- [x] Persistencia de la información.
-
-### Fase 3. Web scraping y descarga
-
-- [x] Identificación de enlaces PDF.
-- [x] Navegación por páginas intermedias.
-- [x] Filtrado de documentos relevantes.
-- [x] Descarga automática de PDF.
-- [x] Registro de metadatos.
-- [x] Generación de nombres únicos.
-- [x] Prevención de descargas duplicadas.
-- [x] Recuperación de archivos faltantes.
-- [x] Descargas progresivas.
-- [x] Límites configurables de navegación y descarga.
 - [x] Pruebas de persistencia.
-- [ ] Validación de documentos de años recientes.
-- [ ] Mejoras adicionales del manejo de redirecciones.
 
-### Fase 4. Extracción e indexación
+### Fase 3. Web scraping y descarga de documentos
 
-- [ ] Extracción de texto de los PDF.
-- [ ] Normalización de texto.
-- [ ] Generación de fragmentos.
-- [ ] Almacenamiento del contenido en SQLite.
-- [ ] Indexación incremental.
-- [ ] Manejo de documentos sin texto.
+- [x] Extracción de enlaces mediante BeautifulSoup.
+- [x] Navegación por páginas intermedias.
+- [x] Identificación de documentos PDF relevantes.
+- [x] Límites de navegación y descarga.
+- [x] Registro persistente de documentos.
+- [x] Descarga incremental.
+- [x] Prevención de documentos duplicados.
+- [x] Generación de nombres únicos.
+- [x] Recuperación de archivos faltantes.
+- [x] Manejo de errores de descarga.
+- [ ] Ampliación de las pruebas a años más recientes.
+- [ ] Revisión del manejo de redirecciones.
+
+### Fase 4. Extracción, normalización e indexación
+
+- [x] Extracción de texto mediante PyMuPDF.
+- [x] Normalización de texto.
+- [x] Generación de fragmentos por página.
+- [x] Almacenamiento del texto original y normalizado.
+- [x] Indexación persistente en SQLite.
+- [x] Indexación incremental.
+- [x] Prevención de fragmentos duplicados.
+- [x] Reindexación manual.
+- [x] Identificación de documentos sin texto.
+- [x] Manejo de archivos dañados e inexistentes.
+- [x] Pruebas automatizadas.
+- [x] Verificación de integridad de SQLite.
 
 ### Fase 5. Motor de búsqueda
 
+- [ ] Implementación del módulo de búsqueda.
 - [ ] Búsqueda exacta.
-- [ ] Búsqueda aproximada con Levenshtein.
+- [ ] Búsqueda aproximada mediante Levenshtein.
+- [ ] Cálculo de similitud.
 - [ ] Ordenamiento por relevancia.
-- [ ] Presentación de fragmentos de contexto.
+- [ ] Recuperación de fragmentos de contexto.
+- [ ] Pruebas del motor de búsqueda.
 
 ### Fase 6. Interfaz web
 
-- [ ] Configuración de Flask.
-- [ ] Diseño de la interfaz con Bootstrap.
+- [ ] Implementación de la aplicación Flask.
+- [ ] Diseño de interfaz con HTML, CSS y Bootstrap.
 - [ ] Formulario de búsqueda.
 - [ ] Visualización de resultados.
+- [ ] Presentación de puntuaciones de similitud.
 - [ ] Enlaces a los documentos originales.
+- [ ] Manejo de consultas vacías y sin resultados.
 
-### Fase 7. Entrega final
+### Fase 7. Pruebas finales y entrega
 
-- [ ] Pruebas integrales.
+- [ ] Pruebas integrales del sistema.
 - [ ] Verificación de colaboración en GitHub.
+- [ ] Revisión de ramas y protección de main.
 - [ ] Documentación final.
 - [ ] Preparación de evidencias.
-- [ ] Presentación y entrega del proyecto.
-
+- [ ] Preparación de la demostración.
+- [ ] Entrega del proyecto.
